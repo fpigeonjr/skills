@@ -1,6 +1,8 @@
 ---
 name: herdr-core
-description: "Delegate to sub-agents and run long commands through herdr-core (`hc`), the terminal runtime behind the Herdr desktop app. Use when running inside the Herdr desktop app (HC_TERMINAL_ID is set) and the user wants to delegate, spawn a sub-agent or helper, run agents in parallel, get a review from another agent, or run a slow build/test without blocking. Do not use when HERDR_ENV=1 (the Herdr TUI); use the herdr skill or the subagent tools there."
+description: "Delegates to sub-agents and runs long commands through herdr-core (`hc`), the terminal runtime behind the Herdr desktop app. Use when running inside the Herdr desktop app (HC_TERMINAL_ID is set) and the user wants to delegate, spawn a sub-agent or helper, run agents in parallel, get a review from another agent, or run a slow build/test without blocking. Do not use when HERDR_ENV=1 (the Herdr TUI); use the herdr skill or the subagent tools there."
+argument-hint: "[task or command to run in hc]"
+allowed-tools: Read Grep Glob Bash
 ---
 
 # herdr-core (`hc`)

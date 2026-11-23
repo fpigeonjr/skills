@@ -1,6 +1,6 @@
 ---
 name: cleanup-session
-description: Inventories and safely removes disposable resources left by a coding session, including generated files, caches, temporary handoffs, stopped-agent worktrees, eligible local branches, containers, volumes, and local services. Use when the user explicitly invokes /skill:cleanup-session or asks to clean up after completed development work, remove session leftovers, or dispose of retained development resources.
+description: Inventories and safely removes disposable resources left by a coding session, including generated files, caches, temporary handoffs, stopped-agent worktrees, eligible local branches, containers, volumes, and local services. Use when the user explicitly invokes cleanup-session (e.g. /skill:cleanup-session or /cleanup-session) or asks to clean up after completed development work, remove session leftovers, or dispose of retained development resources.
 argument-hint: "[repository or session scope]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash

@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Reviews an agent session or today's accessible sessions for the current repository and proposes small, evidence-backed improvements to future runs. Use when the user explicitly invokes /skill:retro for a session retrospective, daily retro, or environment-improvement review.
+description: Reviews an agent session or today's accessible sessions for the current repository and proposes small, evidence-backed improvements to future runs. Use when the user explicitly invokes retro (e.g. /skill:retro or /retro) for a session retrospective, daily retro, or environment-improvement review.
 argument-hint: '[daily | session path | scope]'
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash Edit Write

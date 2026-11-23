@@ -1,6 +1,6 @@
 ---
 name: cleanup-machine
-description: Runs a periodic, report-first sweep of a developer machine for stale worktrees, merged or abandoned local branches, oversized tool caches, agent session logs, and idle container resources, then removes only exactly approved targets. Use when the user explicitly invokes /skill:cleanup-machine for a weekly cleanup, machine hygiene check, or disk-usage review across repositories and tools.
+description: Runs a periodic, report-first sweep of a developer machine for stale worktrees, merged or abandoned local branches, oversized tool caches, agent session logs, and idle container resources, then removes only exactly approved targets. Use when the user explicitly invokes cleanup-machine (e.g. /skill:cleanup-machine or /cleanup-machine) for a weekly cleanup, machine hygiene check, or disk-usage review across repositories and tools.
 argument-hint: "[report | category | root path]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash
@@ -12,9 +12,11 @@ Run only on explicit invocation. This is the cross-session counterpart to `clean
 
 ## Quick start
 
-- `/skill:cleanup-machine`: run the full sweep, then propose numbered rows for approval.
-- `/skill:cleanup-machine report`: inventory and report only; change nothing.
-- `/skill:cleanup-machine worktrees` or `/skill:cleanup-machine ~/Code/some-repo`: limit the run to one category or root.
+Invoke explicitly (e.g. `/skill:cleanup-machine` in Pi or `/cleanup-machine` in Antigravity CLI):
+
+- no arguments: run the full sweep, then propose numbered rows for approval.
+- `report`: inventory and report only; change nothing.
+- `worktrees` or `~/Code/some-repo`: limit the run to one category or root.
 
 Approve by row, e.g. "approve 1–4, 7". Rows not named stay untouched, and so does anything the report did not list.
 

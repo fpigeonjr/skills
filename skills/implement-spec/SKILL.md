@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: Implements a local or GitHub-hosted spec across its dependency-linked GitHub issues on a dedicated Spec branch, with an approved plan, per-issue TDD, serialized integration, checks, and final review. Use when the user asks to implement an entire spec, execute a graph of GitHub issues, or invokes /implement-spec.
+description: Implements a local or GitHub-hosted spec across its dependency-linked GitHub issues on a dedicated Spec branch, with an approved plan, per-issue TDD, serialized integration, checks, and final review. Use when the user asks to implement an entire spec, execute a graph of GitHub issues, or invokes implement-spec (e.g. /skill:implement-spec or /implement-spec).
 argument-hint: "[spec path or GitHub issue URL/number] [linked issue references]"
 allowed-tools: Read Grep Glob Bash Edit Write
 disable-model-invocation: true

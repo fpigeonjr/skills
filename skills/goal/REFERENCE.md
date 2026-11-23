@@ -79,4 +79,4 @@ release-pr         ← promotes to ready after CI passes
 
 ## Inspiration
 
-Concept inspired by Claude Code's `/goal` and the AFK (fully automated) ticket type introduced in [mattpocock/skills](https://github.com/mattpocock/skills). This implementation is scoped to Pi and OpenCode harnesses as a plain-Markdown skill — no sub-agent spawning or parallel orchestration.
+Concept inspired by Claude Code's `/goal` and the AFK (fully automated) ticket type introduced in [mattpocock/skills](https://github.com/mattpocock/skills). This implementation is scoped to Pi, OpenCode, and Antigravity CLI harnesses as a plain-Markdown skill — no sub-agent spawning or parallel orchestration.

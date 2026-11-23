@@ -41,7 +41,9 @@ skill-name/
 ```md
 ---
 name: skill-name
-description: Brief description of capability. Use when [specific triggers].
+description: Brief third-person description of capability. Use when [specific triggers].
+argument-hint: "[optional]"
+allowed-tools: Read Grep Glob Bash Edit Write
 ---
 
 # Skill Name
@@ -111,10 +113,12 @@ Split into separate files when:
 
 After drafting, verify:
 
-- [ ] Description includes triggers ("Use when...")
+- [ ] Description is third-person, <= 1024 chars, and includes triggers ("Use when...")
+- [ ] `allowed-tools` is present and scoped to the tools the skill needs
 - [ ] SKILL.md stays focused on the core workflow; bulky detail is split out
 - [ ] No time-sensitive info
 - [ ] Consistent terminology
 - [ ] Concrete examples included
-- [ ] References one level deep
-- [ ] Any linked reference files actually exist in the skill directory
+- [ ] Reference `.md` files are direct siblings of `SKILL.md`
+- [ ] Any linked reference files and heading anchors actually exist in the skill directory
+- [ ] `PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_repo.py` passes (when authoring in this repo)

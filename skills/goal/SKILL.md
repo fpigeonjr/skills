@@ -1,13 +1,13 @@
 ---
 name: goal
-description: Drive a single GitHub issue to completion through a human-checkpointed red-green loop — reads acceptance criteria from the issue, confirms the test plan and definition of "green" with you upfront, then runs TDD cycles until all AC are met and project checks pass, and hands back for your review before any PR is opened. Use when the user wants to work a ticket to completion, mentions "/goal", or says things like "work this ticket until it's done" or "keep going until AC pass".
+description: Drives a single GitHub issue to completion through a human-checkpointed red-green loop — reads acceptance criteria from the issue, confirms the test plan and definition of "green" upfront, runs TDD cycles until all AC are met and project checks pass, and hands back for human review before any PR is opened. Use when the user wants to work an issue to completion, invokes goal (e.g. /skill:goal or /goal), or says things like "work this issue until it's done" or "keep going until AC pass".
 argument-hint: "[issue number or goal description]"
 allowed-tools: Read Grep Glob Bash Edit Write
 ---
 
 # Goal
 
-Single-ticket implementation loop, gated by **your approval at the start** and **your review at the end**. Drives a ticket from "branch exists" to "AC met + checks green" — you set the plan, the loop executes it and reports back.
+Single-issue implementation loop, gated by **human approval at the start** and **human review at the end**. Drives a GitHub issue from "branch exists" to "AC met + checks green" — the human approves the plan, and the loop executes it and reports back.
 
 Designed to run **after** repository-approved branch/worktree setup and **before** `submit-draft-pr`. The optional organization-specific `start-ticket` skill is maintained separately; this workflow does not require it to be installed.
 
