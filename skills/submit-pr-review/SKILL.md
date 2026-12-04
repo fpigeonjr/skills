@@ -46,7 +46,7 @@ Explicitly load `code-review` using the harness's skill loader, or discover and 
 
 For a follow-up review, provide the prior review findings as additional context. Verify each prior concern against the new commits and distinguish resolved findings from findings that remain. Still inspect the complete current diff for regressions and new issues.
 
-For visible UI changes, treat missing visual evidence as a coverage gap. If a `ui-browser-testing` skill is available, offer it (human-approved screenshots or interactive checks); otherwise request screenshots from the author. Never claim layouts were verified without captured evidence.
+For visible UI changes, treat missing visual evidence as a coverage gap. If browser automation is available (for example, a Playwright MCP server), offer human-approved screenshots or interactive checks of the affected views, and keep screenshots local unless the user approves sharing them; otherwise request screenshots from the author. Never claim layouts were verified without captured evidence.
 
 ## Write the Review
 
