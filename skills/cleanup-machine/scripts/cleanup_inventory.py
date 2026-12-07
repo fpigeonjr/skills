@@ -270,18 +270,19 @@ def _classify(repo, path, branch, wt, rec, *, refs, stale_days, holders):
         ev.extend(reasons)
         return rec
     reach = [r for r in refs if git(["merge-base", "--is-ancestor", branch, r], repo, ok=(0, 1))[0] == 0]
-    if reach:
-        ev.append("merged into " + ",".join(reach))
-    else:
-        _, track = git(["for-each-ref", "--format=%(upstream:track)", f"refs/heads/{branch}"], repo)
-        _, remote = git(["branch", "-r", "--format=%(refname:short)", "--contains", branch], repo)
-        live = [r for r in remote.splitlines() if r and not r.endswith("/HEAD")]
-        if live and "gone" not in track:
-            ev.append("pushed to " + live[0])
+    if not reach:
+        # A remote-tracking ref is not durable evidence: it outlives a branch deleted on the
+        # remote until a pruning fetch of that remote, and no offline signal proves one ran.
+        _, remote = git(["for-each-ref", "--format=%(refname)", "--contains", branch, "refs/remotes"], repo)
+        tracking = [r.removeprefix("refs/remotes/") for r in remote.splitlines()
+                    if r and not r.endswith("/HEAD")]
+        rec["class"] = "unreachable"
+        if tracking:
+            ev.append(f"not merged; only on remote-tracking {tracking[0]}, which may be deleted on the remote")
         else:
-            rec["class"] = "unreachable"
             ev.append("commits not on any durable ref")
-            return rec
+        return rec
+    ev.append("merged into " + ",".join(reach))
     _, cd = git(["log", "-1", "--format=%ct", branch], repo)
     if not cd.isdigit():
         raise InspectError("commit date unavailable")

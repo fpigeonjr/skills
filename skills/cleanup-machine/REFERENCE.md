@@ -31,7 +31,7 @@ Run in this order, because the first ones usually reclaim the most space. For ea
 
 ### 2. Local branches without worktrees
 
-- Per repository: `git for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track) %(committerdate:short)' refs/heads` for upstream tracking (`[gone]`) and last commit date, plus `git branch --merged <integration-ref>` against an explicitly pinned integration ref. Run `git fetch` only with approval; otherwise say remote-tracking refs may be stale.
+- Per repository: `git for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track) %(committerdate:short)' refs/heads` for upstream tracking (`[gone]`) and last commit date, plus `git branch --merged <integration-ref>` against an explicitly pinned integration ref. Run `git fetch` only with approval. Local remote-tracking refs, `git branch -d` success, and fetch age never prove a remote branch still exists: a branch deleted on the server survives locally until a pruning fetch of that remote. A branch not reachable from the pinned integration ref or the default branch is durable only if a live query, approved like a fetch, shows its exact upstream. Run it bounded and non-interactive: `GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=false SSH_ASKPASS=false GIT_SSH_COMMAND='ssh -o BatchMode=yes' timeout 30 git ls-remote --exit-code <remote> <remoteref>`, with `<remote>` and `<remoteref>` from `%(upstream:remotename)` and `%(upstream:remoteref)` (the full `refs/heads/...` name). Require exactly one output record whose ref field equals that full name (Git also matches ref-name suffixes such as `refs/heads/archived/refs/heads/topic`), and the branch tip must be an ancestor of that record's SHA (`git merge-base --is-ancestor`); check at report and again at recheck. Without approval, or if the query fails, times out, has no exact match, or the SHA is not local, classify the branch **blocked/unknown**.
 - Propose `git branch -d` (never `-D`) only for branches whose tip is reachable from the pinned integration ref or from a remote branch that still exists. `git branch -d` itself checks against the upstream or HEAD, not the integration target, so its success is not the evidence.
 - Squash- or rebase-merged branches may not be reachable. Classify unreachable ones **blocked/unknown** and keep them. Confirming that the PR merged does not waive the reachability or unique-commit hard stops; deleting such a branch needs `-D`, which this skill never proposes.
 
@@ -43,8 +43,8 @@ Run in this order, because the first ones usually reclaim the most space. For ea
 
 ### 4. Shared tool caches
 
-- npm (`~/.npm`), Homebrew (`brew cleanup -n`), Playwright browsers (`~/Library/Caches/ms-playwright`), pip/uv, Gradle/Maven, node-gyp, fnm or nvm Node versions not referenced by any `.nvmrc`/`.node-version`/`engines` under the code roots.
-- Shared caches may have consumers outside the scanned roots; a cwd check is not a dependency check. Shared caches are never session-owned. Propose only tool-owned commands: `brew cleanup` (show `brew cleanup -n` first and run only if the real target list still matches the approved one), `npm cache verify` (it garbage-collects, so it is an action, not an inventory step), Playwright's own `uninstall` run from the project that installed a revision (not `--all`), `fnm uninstall <version>`. Deleting a cache directory outright needs explicit approval of that exact command.
+- npm (`~/.npm`), Homebrew (`HOMEBREW_NO_AUTOREMOVE=1 brew cleanup -n`), Playwright browsers (`~/Library/Caches/ms-playwright`), pip/uv, Gradle/Maven, node-gyp, fnm or nvm Node versions not referenced by any `.nvmrc`/`.node-version`/`engines` under the code roots.
+- Shared caches may have consumers outside the scanned roots; a cwd check is not a dependency check. Shared caches are never session-owned. Propose only tool-owned commands: `brew cleanup` (inventory, freeze, and recheck with `HOMEBREW_NO_AUTOREMOVE=1 brew cleanup -n`, freezing every line into `extra.tsv`, never a summary; run `HOMEBREW_NO_AUTOREMOVE=1 brew cleanup` only if that full list still matches, because plain `brew cleanup` also autoremoves formulae, which need their own `brew autoremove` row; the row's consequence must also state that the real run removes items the dry run does not list, such as Homebrew's cache database and `.DS_Store` files, so the user approves those too), `npm cache verify` (it garbage-collects, so it is an action, not an inventory step), Playwright's own `uninstall` run from the project that installed a revision (not `--all`), `fnm uninstall <version>`. Deleting a cache directory outright needs explicit approval of that exact command.
 
 ### 5. Agent session logs and state
 
@@ -63,7 +63,7 @@ Run in this order, because the first ones usually reclaim the most space. For ea
 
 ## Worktree inventory script
 
-`scripts/cleanup_inventory.py` (Python 3 stdlib) is read-only: it never deletes, prunes, fetches, or edits a repository, and runs Git with `GIT_OPTIONAL_LOCKS=0` so `git status` does not refresh indexes. Its only writes are `manifest.jsonl` and `inventory.json` in a new run directory: a unique owner-only temp directory by default, or an empty `--out` directory (mode 0700, files 0600, never overwritten). `manifest.jsonl` is the approval authority: a JSON Lines file whose first line holds the scan settings and whose SHA-256 the report shows; `inventory.json` is informational. Remote-tracking refs are as fresh as the last fetch; say so in the report.
+`scripts/cleanup_inventory.py` (Python 3 stdlib) is read-only: it never deletes, prunes, fetches, or edits a repository, and runs Git with `GIT_OPTIONAL_LOCKS=0` so `git status` does not refresh indexes. Its only writes are `manifest.jsonl` and `inventory.json` in a new run directory: a unique owner-only temp directory by default, or an empty `--out` directory (mode 0700, files 0600, never overwritten). `manifest.jsonl` is the approval authority: a JSON Lines file whose first line holds the scan settings and whose SHA-256 the report shows; `inventory.json` is informational. Remote-tracking refs outlive branches deleted on the remote until a pruning fetch, and no offline signal proves that fetch ran, so the script treats a worktree as durable only when its tip is reachable from the default branch or a confirmed integration ref. A branch that is only pushed is `unreachable`; its evidence names the remote-tracking ref, which the agent may check with `git ls-remote` as in category 2.
 
 A failed per-target inspection (Git error or timeout, `lsof` failure, unreadable files, a path containing control characters) yields `error`, never a clean class. Missing or unreadable roots are listed in the scan's `errors`; any error there means coverage is incomplete. A failed `du` leaves the size unknown, not zero.
 
@@ -71,11 +71,11 @@ A failed per-target inspection (Git error or timeout, `lsof` failure, unreadable
 
   | Class | Meaning | Report as |
   |---|---|---|
-  | `safe` | clean, no stash/submodule/lock, tip reachable from a confirmed integration ref, the default branch, or a live remote branch, older than D days, **no ignored files** | safe to remove |
+  | `safe` | clean, no stash/submodule/lock, tip reachable from a confirmed integration ref or the default branch, older than D days, **no ignored files** | safe to remove |
   | `ignored-conventional` | as `safe`, but holds ignored real top-level directories with conventional build-output names; the exact paths are listed. A name is not regeneration proof | needs explicit approval to lose the listed paths |
   | `recent` | reachable, but a commit or file changed within D days | keep |
   | `ignored-other` | reachable and stale, but holds any other ignored data (files, symlinks, nested paths, local env or config, logs) | blocked/unknown |
-  | `unreachable` | commits not on any durable ref, including squash-merged branches | needs preservation |
+  | `unreachable` | commits not reachable from the default branch or a confirmed integration ref, including squash-merged branches and branches that are only pushed (a remote-tracking ref is not proof the remote branch exists) | needs preservation |
   | `dirty` | changes, renames, untracked files, stash, submodule, lock, or detached HEAD | needs preservation |
   | `held` | a process's cwd is inside it | blocked |
   | `prunable` | registered, directory missing | propose `git worktree prune` (exact-set rule) |

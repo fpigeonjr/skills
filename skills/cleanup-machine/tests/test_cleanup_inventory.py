@@ -148,7 +148,9 @@ class ScanTests(Fixture):
     def test_recent_commit_or_file_is_recent(self):
         p = self.worktree("fresh")
         commit(p, "fresh.txt", old=False)
-        sh("git", "push", "-q", "origin", "fresh", cwd=p)
+        sh("git", "push", "-q", "origin", "fresh:main", cwd=p)
+        sh("git", "fetch", "-q", "origin", cwd=self.repo)
+        sh("git", "merge", "-q", "--ff-only", "origin/main", cwd=self.repo)
         q = self.merged("touched")
         Path(q, "base").touch()
         _, _, w = self.scan()
@@ -190,17 +192,46 @@ class ScanTests(Fixture):
         _, _, w = self.scan()
         self.assertEqual(w["app.local-only"]["class"], "unreachable")
 
-    def test_pushed_branch_is_reachable_until_remote_branch_is_gone(self):
+    def test_pushed_but_unmerged_branch_is_never_durable(self):
         p = self.worktree("pushed")
         commit(p, "p.txt")
         sh("git", "push", "-q", "-u", "origin", "pushed", cwd=p)
+        sh("git", "fetch", "-q", "origin", cwd=self.repo)
         age_tree(p)
+        _, _, w = self.scan()  # remote branch live and freshly fetched: still not proof
+        self.assertEqual(w["app.pushed"]["class"], "unreachable")
+        self.assertIn("only on remote-tracking origin/pushed", "; ".join(w["app.pushed"]["evidence"]))
+        # Deleted on the server (e.g. auto-delete after a squash merge), then a
+        # routine non-pruning fetch: the stale tracking ref survives locally.
+        sh("git", "update-ref", "-d", "refs/heads/pushed", cwd=self.remote)
+        sh("git", "-c", "fetch.prune=false", "fetch", "-q", "origin", cwd=self.repo)
+        sh("git", "rev-parse", "-q", "--verify", "refs/remotes/origin/pushed", cwd=self.repo)
         _, _, w = self.scan()
-        self.assertEqual(w["app.pushed"]["class"], "safe")
-        sh("git", "push", "-q", "origin", "--delete", "pushed", cwd=p)
+        self.assertEqual(w["app.pushed"]["class"], "unreachable")
         sh("git", "fetch", "-q", "--prune", "origin", cwd=self.repo)
         _, _, w = self.scan()
         self.assertEqual(w["app.pushed"]["class"], "unreachable")
+        self.assertIn("commits not on any durable ref", "; ".join(w["app.pushed"]["evidence"]))
+
+    def test_merged_branch_is_safe_even_after_its_remote_branch_is_deleted(self):
+        p = self.merged("feat")
+        sh("git", "push", "-q", "origin", "feat", cwd=p)
+        sh("git", "update-ref", "-d", "refs/heads/feat", cwd=self.remote)
+        out, digest, w = self.scan()
+        self.assertEqual(w["app.feat"]["class"], "safe")
+        res = self.recheck(out, digest, str(w["app.feat"]["row"]))
+        self.assertEqual(res["targets"][0]["status"], "still-safe")
+
+    def test_recheck_rejects_a_row_left_only_on_a_tracking_ref(self):
+        p = self.merged("topic")
+        sh("git", "push", "-q", "origin", "topic", cwd=p)
+        sh("git", "fetch", "-q", "origin", cwd=self.repo)
+        out, digest, w = self.scan()
+        self.assertEqual(w["app.topic"]["class"], "safe")
+        # The default branch no longer contains the tip; origin/topic still does.
+        sh("git", "update-ref", "refs/remotes/origin/main", "main~1", cwd=self.repo)
+        res = self.recheck(out, digest, str(w["app.topic"]["row"]))
+        self.assertEqual(res["targets"][0]["status"], "changed")
 
     def test_squash_merged_branch_is_not_treated_as_merged(self):
         p = self.worktree("squashed")
@@ -238,8 +269,8 @@ class ScanTests(Fixture):
         real = ci.git
 
         def flaky(args, cwd, timeout=120, ok=(0,)):
-            if args[:2] == ["branch", "-r"]:
-                raise ci.InspectError("git branch: TimeoutExpired")
+            if args[0] == "merge-base":
+                raise ci.InspectError("git merge-base: TimeoutExpired")
             return real(args, cwd, timeout, ok)
         ci.git = flaky
         try:
