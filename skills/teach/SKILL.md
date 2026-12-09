@@ -12,7 +12,7 @@ The user wants to learn something. This is stateful — learning continues acros
 
 ## Workspace layout
 
-Treat the current directory as the teaching workspace:
+Treat the current directory as the teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory the skill was invoked in; only the `*-FORMAT.md` and `REFERENCE.md` links resolve from this skill's folder.
 
 | Path | Purpose |
 |---|---|
@@ -41,6 +41,14 @@ Treat the current directory as the teaching workspace:
 - After writing, open the file with a CLI command (e.g. `open lessons/0001-*.html`)
 - Build from shared components in `./assets/` — never inline code a future lesson would duplicate
 
+## Quizzes
+
+Every answer to a question has the same number of words (and characters, if possible). Vary which position holds the correct answer across questions, and give no clue through formatting or order. Wording alone does not stop models from putting the correct answer first, so quiz components in `./assets/` must shuffle choices at render time.
+
+## Atlas workspaces
+
+If the workspace's parent directory contains `atlas.json`, the course is part of a Learning Atlas hub. Read the parent's `ATLAS-CONTRACT.md` and follow it alongside this skill: it replaces standalone HTML lessons with MDX lessons rendered by the hub, and adds review cards. Outside an Atlas, ignore this section.
+
 ## Assets
 
 Lessons are built from reusable **components** stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse.
@@ -61,4 +69,4 @@ Full teaching philosophy (fluency vs storage strength, retrieval practice, spaci
 
 ---
 
-*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).*
+*Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Local differences: `SKILL.md` is split into a short entry point plus `REFERENCE.md`. `GLOSSARY-FORMAT.md` is kept deliberately as the canonical-language reference (upstream removed it as orphaned). The optional Atlas section is a local addition.*
