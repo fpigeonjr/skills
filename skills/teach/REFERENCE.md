@@ -30,7 +30,7 @@ Every lesson must trace back to `MISSION.md`. If the mission is unclear:
 2. Push for the concrete real-world outcome, not "I want to understand X"
 3. Write `MISSION.md` once the mission is clear
 
-Missions evolve. When the user's goal shifts: update `MISSION.md`, add a learning record capturing the change, and confirm with the user before committing.
+Missions evolve. When the user's goal shifts, confirm with the user **before changing** `MISSION.md`; then update it and add a learning record capturing the change.
 
 ## Zone of Proximal Development
 
@@ -51,7 +51,7 @@ Teach only the knowledge required to acquire the lesson's target skill. Sources 
 Skills are about durability and flexibility — making knowledge stick through effort.
 
 Tools:
-- **Quizzes** — use retrieval practice; all answer choices must be equal length and character count (no formatting clues)
+- **Quizzes** — use retrieval practice; every answer has the same number of words (and characters, if possible), the correct position varies, and the quiz component shuffles at render time
 - **Interactive in-browser tasks** — light exercises with immediate automated feedback
 - **Real-world step sequences** — guide the user through an actual task (yoga poses, CLI workflow, etc.)
 
